@@ -39,11 +39,6 @@ fn ease_out_quad(t: f64) -> f64 {
     t * (2.0 - t)
 }
 
-fn ease_in_quad(t: f64) -> f64 {
-    let t = t.clamp(0.0, 1.0);
-    t * t
-}
-
 #[derive(Clone, Copy)]
 struct TrailPoint {
     x: f64,
@@ -121,15 +116,14 @@ pub fn Logo() -> impl IntoView {
             // Normalized coordinate to canvas coordinate:
             let to_canvas = |u: f64, v: f64| (origin_x + u * logo_size, origin_y + v * logo_size);
 
-            // Normalized logo keypoints:
+            // Normalized logo keypoints matching Kkitut_NL.svg:
             let dot_home = (0.1460, 0.0783);
             let stem_top = (0.1460, 0.2895);
             let stem_bot = (0.1460, 0.9218);
-            let arm1_tip = (0.8540, 0.0782);
-            let arm2_tip = (0.8540, 0.9218);
-            let junction = (0.4688, 0.5000);
+            let arm1_tip = (0.7941, 0.0279);
+            let arm2_tip = (0.7941, 0.7711);
+            let junction = (0.4823, 0.3995);
 
-            let stroke_width = 0.1563 * logo_size;
             let dot_radius = 0.0781 * logo_size;
 
             // State variables
@@ -151,24 +145,22 @@ pub fn Logo() -> impl IntoView {
             let mut shockwave_alpha = 0.0f64;
 
             // -------------------------------------------------------------
-            // PHASE 1: Epic Spiral Entry from Top-Right (0.0s .. 1.15s)
-            // Mirrors user video: dives down-left, loops under, swings up on
-            // right, curls into the stem top.
+            // CONTINUOUS FLUID TRAJECTORY (Zero teleportation, zero stopping)
+            // Mirrors continuous movement of purple pen ring in user video.
             // -------------------------------------------------------------
+
+            // 1. Epic Spiral Entry from Top-Right (0.00s .. 1.15s)
             if anim_t < 1.15 {
                 let u = (anim_t / 1.15).clamp(0.0, 1.0);
                 let ease_u = ease_in_out_cubic(u);
 
                 let p = if ease_u < 0.38 {
-                    // Spline 1: Dive diagonally down-left from outside top-right
                     let sub = ease_u / 0.38;
                     cubic_bezier((1.40, -0.25), (0.85, 0.15), (0.35, 0.40), (0.22, 0.65), sub)
                 } else if ease_u < 0.72 {
-                    // Spline 2: Sweep around under the logo and rise up on the right
                     let sub = (ease_u - 0.38) / 0.34;
                     cubic_bezier((0.22, 0.65), (0.15, 0.98), (0.65, 1.05), (0.92, 0.75), sub)
                 } else {
-                    // Spline 3: Curl smoothly inwards into the top of the stem
                     let sub = (ease_u - 0.72) / 0.28;
                     cubic_bezier((0.92, 0.75), (1.05, 0.35), (0.50, 0.15), stem_top, sub)
                 };
@@ -177,134 +169,126 @@ pub fn Logo() -> impl IntoView {
                 dot_x = c.0;
                 dot_y = c.1;
 
-                // Starts large (2.6x), shrinks gracefully to 1.0x
                 dot_scale = 2.6 - 1.6 * ease_out_quad(u);
                 glow_strength = 1.3 + 0.6 * (1.0 - u);
             }
-            // -------------------------------------------------------------
-            // PHASE 2: Tracing the Logo Body (1.15s .. 2.45s)
-            // -------------------------------------------------------------
-            else if anim_t < 2.45 {
-                let u = ((anim_t - 1.15) / 1.30).clamp(0.0, 1.0);
-                dot_scale = 1.0;
+            // 2. Tracing Stem straight down (1.15s .. 1.55s)
+            else if anim_t < 1.55 {
+                let u = ((anim_t - 1.15) / 0.40).clamp(0.0, 1.0);
+                let ease_u = ease_in_out_cubic(u);
+                p_stem = ease_u;
+
+                let norm_y = stem_top.1 + (stem_bot.1 - stem_top.1) * ease_u;
+                let c = to_canvas(stem_top.0, norm_y);
+                dot_x = c.0;
+                dot_y = c.1;
+                dot_stretch_y = 1.15;
+                dot_stretch_x = 0.90;
                 glow_strength = 1.0;
-
-                // Step 1: Stem straight downwards (u in 0.0 .. 0.32)
-                if u < 0.32 {
-                    let sub = ease_in_out_cubic(u / 0.32);
-                    p_stem = sub;
-                    let norm_y = stem_top.1 + (stem_bot.1 - stem_top.1) * sub;
-                    let c = to_canvas(stem_top.0, norm_y);
-                    dot_x = c.0;
-                    dot_y = c.1;
-                    dot_stretch_y = 1.18;
-                    dot_stretch_x = 0.88;
-                }
-                // Step 2: Upper Arm up-right (u in 0.32 .. 0.68)
-                else if u < 0.68 {
-                    p_stem = 1.0;
-                    let sub = ease_in_out_cubic((u - 0.32) / 0.36);
-                    p_arm1 = sub;
-
-                    let start_pt = (0.1460, 0.62);
-                    let norm_x = start_pt.0 + (arm1_tip.0 - start_pt.0) * sub;
-                    let norm_y = start_pt.1 + (arm1_tip.1 - start_pt.1) * sub;
-                    let c = to_canvas(norm_x, norm_y);
-                    dot_x = c.0;
-                    dot_y = c.1;
-                    dot_stretch_x = 1.15;
-                    dot_stretch_y = 0.90;
-                }
-                // Step 3: Lower Arm down-right (u in 0.68 .. 1.0)
-                else {
-                    p_stem = 1.0;
-                    p_arm1 = 1.0;
-                    let sub = ease_in_out_cubic((u - 0.68) / 0.32);
-                    p_arm2 = sub;
-
-                    // Curves through center junction towards arm2_tip:
-                    let norm_pt = cubic_bezier(
-                        arm1_tip,
-                        (0.60, 0.35),
-                        junction,
-                        arm2_tip,
-                        sub,
-                    );
-                    let c = to_canvas(norm_pt.0, norm_pt.1);
-                    dot_x = c.0;
-                    dot_y = c.1;
-                    dot_stretch_y = 1.12;
-                    dot_stretch_x = 0.90;
-                }
             }
-            // -------------------------------------------------------------
-            // PHASE 3: Left Loop Swoop & Impact Bounce (2.45s .. 3.60s+)
-            // Mirrors user video: sweeps wide to the LEFT, soars up,
-            // dives straight down, and bounces elastically into position.
-            // -------------------------------------------------------------
+            // 3. Sweep around bottom curve into Upper Arm tip (1.55s .. 2.05s)
+            else if anim_t < 2.05 {
+                let u = ((anim_t - 1.55) / 0.50).clamp(0.0, 1.0);
+                p_stem = 1.0;
+                let ease_u = ease_in_out_cubic(u);
+                p_arm1 = ease_u;
+
+                let p = cubic_bezier(stem_bot, (0.35, 0.98), (0.55, 0.40), arm1_tip, ease_u);
+                let c = to_canvas(p.0, p.1);
+                dot_x = c.0;
+                dot_y = c.1;
+                dot_stretch_x = 1.12;
+                dot_stretch_y = 0.90;
+                glow_strength = 1.0;
+            }
+            // 4. Curl at tip, glide along arm to junction, down-right to Lower Arm tip (2.05s .. 2.50s)
+            else if anim_t < 2.50 {
+                let u = ((anim_t - 2.05) / 0.45).clamp(0.0, 1.0);
+                p_stem = 1.0;
+                p_arm1 = 1.0;
+
+                let p = if u < 0.35 {
+                    let sub = ease_in_out_cubic(u / 0.35);
+                    cubic_bezier(arm1_tip, (0.88, 0.12), (0.65, 0.32), junction, sub)
+                } else {
+                    let sub = ease_in_out_cubic((u - 0.35) / 0.65);
+                    p_arm2 = sub;
+                    cubic_bezier(junction, (0.58, 0.52), (0.68, 0.65), arm2_tip, sub)
+                };
+
+                let c = to_canvas(p.0, p.1);
+                dot_x = c.0;
+                dot_y = c.1;
+                dot_stretch_y = 1.10;
+                dot_stretch_x = 0.92;
+                glow_strength = 1.0;
+            }
+            // 5. Left Whip Arc & Soar high over top (2.50s .. 3.00s)
+            else if anim_t < 3.00 {
+                p_stem = 1.0;
+                p_arm1 = 1.0;
+                p_arm2 = 1.0;
+
+                let u = ((anim_t - 2.50) / 0.50).clamp(0.0, 1.0);
+                let ease_u = ease_in_out_cubic(u);
+
+                let p = cubic_bezier(
+                    arm2_tip,
+                    (-0.45, 0.90),
+                    (-0.40, -0.22),
+                    (0.1460, -0.18),
+                    ease_u,
+                );
+                let c = to_canvas(p.0, p.1);
+                dot_x = c.0;
+                dot_y = c.1;
+                dot_scale = 1.0 + 0.15 * (u * (1.0 - u) * 4.0);
+                glow_strength = 1.25;
+            }
+            // 6. Vertical Gravity Plunge straight down to Dot (3.00s .. 3.22s)
+            else if anim_t < 3.22 {
+                p_stem = 1.0;
+                p_arm1 = 1.0;
+                p_arm2 = 1.0;
+
+                let u = ((anim_t - 3.00) / 0.22).clamp(0.0, 1.0);
+                let norm_y = -0.18 + (dot_home.1 - (-0.18)) * (u * u);
+                let c = to_canvas(dot_home.0, norm_y);
+                dot_x = c.0;
+                dot_y = c.1;
+                dot_stretch_y = 1.0 + 0.35 * u;
+                dot_stretch_x = 1.0 - 0.22 * u;
+                glow_strength = 1.35;
+            }
+            // 7. Impact & Damped Spring Bounce into place (3.22s+)
             else {
                 p_stem = 1.0;
                 p_arm1 = 1.0;
                 p_arm2 = 1.0;
 
-                let t_rel = anim_t - 2.45;
+                let dt = anim_t - 3.22;
+                let target_c = to_canvas(dot_home.0, dot_home.1);
+                dot_x = target_c.0;
 
-                // Sub-phase 3A: Giant Swoop out to the LEFT (2.45s .. 2.95s, dur 0.50s)
-                if t_rel < 0.50 {
-                    let sub = ease_in_out_cubic(t_rel / 0.50);
-                    // Dramatic sweeping arc to the left side and up over the top:
-                    let p = cubic_bezier(
-                        arm2_tip,
-                        (-0.50, 0.95),
-                        (-0.45, -0.20),
-                        (0.1460, -0.15),
-                        sub,
-                    );
-                    let c = to_canvas(p.0, p.1);
-                    dot_x = c.0;
-                    dot_y = c.1;
-                    dot_scale = 1.0 + 0.18 * (sub * (1.0 - sub) * 4.0);
-                    glow_strength = 1.25;
+                if dt < 0.42 {
+                    let decay = (-14.0 * dt).exp();
+                    let osc = (26.0 * dt).cos();
+                    let y_offset = -0.065 * decay * osc * logo_size;
+                    dot_y = target_c.1 + y_offset;
+
+                    dot_stretch_y = 1.0 - 0.45 * decay * osc;
+                    dot_stretch_x = 1.0 + 0.45 * decay * osc;
+                    glow_strength = 1.0 + 1.4 * decay;
+                } else {
+                    dot_y = target_c.1;
+                    dot_stretch_x = 1.0;
+                    dot_stretch_y = 1.0;
+                    glow_strength = 1.0;
                 }
-                // Sub-phase 3B: Vertical Dive (2.95s .. 3.12s, dur 0.17s)
-                else if t_rel < 0.67 {
-                    let sub = ease_in_quad((t_rel - 0.50) / 0.17);
-                    let norm_y = -0.15 + (dot_home.1 - (-0.15)) * sub;
-                    let c = to_canvas(dot_home.0, norm_y);
-                    dot_x = c.0;
-                    dot_y = c.1;
-                    dot_stretch_y = 1.0 + 0.32 * sub;
-                    dot_stretch_x = 1.0 - 0.22 * sub;
-                    glow_strength = 1.35;
-                }
-                // Sub-phase 3C: Impact & Damped Spring Bounce (3.12s+)
-                else {
-                    let dt = t_rel - 0.67; // time since impact
-                    let target_c = to_canvas(dot_home.0, dot_home.1);
-                    dot_x = target_c.0;
 
-                    if dt < 0.42 {
-                        // High-fidelity spring bounce oscillation
-                        let decay = (-14.0 * dt).exp();
-                        let osc = (26.0 * dt).cos();
-                        let y_offset = -0.065 * decay * osc * logo_size;
-                        dot_y = target_c.1 + y_offset;
-
-                        dot_stretch_y = 1.0 - 0.45 * decay * osc;
-                        dot_stretch_x = 1.0 + 0.45 * decay * osc;
-                        glow_strength = 1.0 + 1.4 * decay;
-                    } else {
-                        dot_y = target_c.1;
-                        dot_stretch_x = 1.0;
-                        dot_stretch_y = 1.0;
-                        glow_strength = 1.0;
-                    }
-
-                    // Expanding Shockwave ring
-                    if dt < 0.55 {
-                        shockwave_r = dt * logo_size * 0.55;
-                        shockwave_alpha = (1.0 - dt / 0.55).powi(2) * 0.85;
-                    }
+                if dt < 0.55 {
+                    shockwave_r = dt * logo_size * 0.55;
+                    shockwave_alpha = (1.0 - dt / 0.55).powi(2) * 0.85;
                 }
             }
 
@@ -313,7 +297,7 @@ pub fn Logo() -> impl IntoView {
             // -------------------------------------------------------------
 
             // Update trail buffer
-            if anim_t < 3.12 {
+            if anim_t < 3.22 {
                 let mut tr = trail.borrow_mut();
                 tr.push(TrailPoint {
                     x: dot_x,
@@ -344,66 +328,57 @@ pub fn Logo() -> impl IntoView {
                 }
             }
 
-            // 1. Draw Logo Body Strokes (progressive)
-            ctx.save();
-            ctx.set_line_cap("round");
-            ctx.set_line_join("round");
-            ctx.set_line_width(stroke_width);
-            ctx.set_stroke_style_str("#ffffff");
+            // 1. Draw Logo Body (Clipped strictly to official SVG path, or solid fill when finished)
+            if let Some(body_path) = &body_path2d {
+                ctx.save();
+                ctx.translate(origin_x, origin_y).ok();
+                let s = logo_size / 3840.0;
+                ctx.scale(s * (4.0 / 3.0), -s * (4.0 / 3.0)).ok();
+                ctx.translate(0.0, -2880.0).ok();
 
-            // Stem
-            if p_stem > 0.0 {
-                let start_c = to_canvas(stem_top.0, stem_top.1);
-                let cur_y = stem_top.1 + (stem_bot.1 - stem_top.1) * p_stem;
-                let cur_c = to_canvas(stem_top.0, cur_y);
-
-                ctx.begin_path();
-                ctx.move_to(start_c.0, start_c.1);
-                ctx.line_to(cur_c.0, cur_c.1);
-                ctx.stroke();
-            }
-
-            // Upper Arm
-            if p_arm1 > 0.0 {
-                let start_pt = (0.1460, 0.62);
-                let start_c = to_canvas(start_pt.0, start_pt.1);
-                let cur_x = start_pt.0 + (arm1_tip.0 - start_pt.0) * p_arm1;
-                let cur_y = start_pt.1 + (arm1_tip.1 - start_pt.1) * p_arm1;
-                let cur_c = to_canvas(cur_x, cur_y);
-
-                ctx.begin_path();
-                ctx.move_to(start_c.0, start_c.1);
-                ctx.line_to(cur_c.0, cur_c.1);
-                ctx.stroke();
-            }
-
-            // Lower Arm
-            if p_arm2 > 0.0 {
-                let start_c = to_canvas(junction.0, junction.1);
-                let cur_x = junction.0 + (arm2_tip.0 - junction.0) * p_arm2;
-                let cur_y = junction.1 + (arm2_tip.1 - junction.1) * p_arm2;
-                let cur_c = to_canvas(cur_x, cur_y);
-
-                ctx.begin_path();
-                ctx.move_to(start_c.0, start_c.1);
-                ctx.line_to(cur_c.0, cur_c.1);
-                ctx.stroke();
-            }
-            ctx.restore();
-
-            // When logo body is fully drawn (anim_t >= 2.45), render the official Kkitut_NL vector path
-            // for pixel-perfect matching of official corners and negative spaces:
-            if anim_t >= 2.45 {
-                if let Some(body_path) = &body_path2d {
-                    ctx.save();
-                    ctx.translate(origin_x, origin_y).ok();
-                    let s = logo_size / 3840.0;
-                    ctx.scale(s * (4.0 / 3.0), -s * (4.0 / 3.0)).ok();
-                    ctx.translate(0.0, -2880.0).ok();
+                if anim_t >= 2.50 {
+                    // Logo fully drawn: solid fill official vector path
                     ctx.set_fill_style_str("#ffffff");
                     ctx.fill_with_path_2d(body_path);
-                    ctx.restore();
+                } else if anim_t >= 1.15 {
+                    // Clip strictly to official body path - prevents any crack, slit, or leak!
+                    ctx.clip_with_path_2d(body_path);
+
+                    ctx.set_stroke_style_str("#ffffff");
+                    ctx.set_line_width(680.0);
+                    ctx.set_line_cap("round");
+                    ctx.set_line_join("round");
+
+                    // Stem: X = 420.57, Y from 2046.4 down to 225.15
+                    if p_stem > 0.0 {
+                        ctx.begin_path();
+                        ctx.move_to(420.57, 2046.4);
+                        let cur_y = 2046.4 + (225.15 - 2046.4) * p_stem;
+                        ctx.line_to(420.57, cur_y);
+                        ctx.stroke();
+                    }
+
+                    // Upper arm: X from 420.57 to 2286.96, Y from 600.0 to 2799.59
+                    if p_arm1 > 0.0 {
+                        ctx.begin_path();
+                        ctx.move_to(420.57, 600.0);
+                        let cur_x = 420.57 + (2286.96 - 420.57) * p_arm1;
+                        let cur_y = 600.0 + (2799.59 - 600.0) * p_arm1;
+                        ctx.line_to(cur_x, cur_y);
+                        ctx.stroke();
+                    }
+
+                    // Lower arm: X from 1388.96 to 2286.99, Y from 1729.41 to 659.17
+                    if p_arm2 > 0.0 {
+                        ctx.begin_path();
+                        ctx.move_to(1388.96, 1729.41);
+                        let cur_x = 1388.96 + (2286.99 - 1388.96) * p_arm2;
+                        let cur_y = 1729.41 + (659.17 - 1729.41) * p_arm2;
+                        ctx.line_to(cur_x, cur_y);
+                        ctx.stroke();
+                    }
                 }
+                ctx.restore();
             }
 
             // 2. Shockwave ring after dot impact
