@@ -114,7 +114,7 @@ pub fn Logo() -> impl IntoView {
             ctx.clear_rect(0.0, 0.0, display_w, display_h);
 
             // Compute centered logo bounding box
-            let logo_size = (display_w.min(display_h) * 0.65).clamp(240.0, 560.0);
+            let logo_size = (display_w.min(display_h) * 0.62).clamp(240.0, 560.0);
             let origin_x = (display_w - logo_size) * 0.5;
             let origin_y = (display_h - logo_size) * 0.5;
 
@@ -151,22 +151,26 @@ pub fn Logo() -> impl IntoView {
             let mut shockwave_alpha = 0.0f64;
 
             // -------------------------------------------------------------
-            // PHASE 1: Epic Spiral Entry from Top-Right (0.0s .. 1.1s)
+            // PHASE 1: Epic Spiral Entry from Top-Right (0.0s .. 1.15s)
+            // Mirrors user video: dives down-left, loops under, swings up on
+            // right, curls into the stem top.
             // -------------------------------------------------------------
-            if anim_t < 1.10 {
-                let u = (anim_t / 1.10).clamp(0.0, 1.0);
+            if anim_t < 1.15 {
+                let u = (anim_t / 1.15).clamp(0.0, 1.0);
                 let ease_u = ease_in_out_cubic(u);
 
-                // Sweeping 3D spiral curve entering from top-right:
-                // Starts outside top-right (1.45, -0.35)
-                // Loops down-left around (0.45, 0.85), wraps through (0.25, 0.40),
-                // smoothly lands at stem_top (0.1460, 0.2895)
-                let p = if ease_u < 0.65 {
-                    let sub = ease_u / 0.65;
-                    cubic_bezier((1.45, -0.35), (1.15, 0.45), (0.55, 0.88), (0.22, 0.65), sub)
+                let p = if ease_u < 0.38 {
+                    // Spline 1: Dive diagonally down-left from outside top-right
+                    let sub = ease_u / 0.38;
+                    cubic_bezier((1.40, -0.25), (0.85, 0.15), (0.35, 0.40), (0.22, 0.65), sub)
+                } else if ease_u < 0.72 {
+                    // Spline 2: Sweep around under the logo and rise up on the right
+                    let sub = (ease_u - 0.38) / 0.34;
+                    cubic_bezier((0.22, 0.65), (0.15, 0.98), (0.65, 1.05), (0.92, 0.75), sub)
                 } else {
-                    let sub = (ease_u - 0.65) / 0.35;
-                    cubic_bezier((0.22, 0.65), (0.10, 0.48), (0.32, 0.32), stem_top, sub)
+                    // Spline 3: Curl smoothly inwards into the top of the stem
+                    let sub = (ease_u - 0.72) / 0.28;
+                    cubic_bezier((0.92, 0.75), (1.05, 0.35), (0.50, 0.15), stem_top, sub)
                 };
 
                 let c = to_canvas(p.0, p.1);
@@ -175,31 +179,31 @@ pub fn Logo() -> impl IntoView {
 
                 // Starts large (2.6x), shrinks gracefully to 1.0x
                 dot_scale = 2.6 - 1.6 * ease_out_quad(u);
-                glow_strength = 1.2 + 0.6 * (1.0 - u);
+                glow_strength = 1.3 + 0.6 * (1.0 - u);
             }
             // -------------------------------------------------------------
-            // PHASE 2: Tracing the Logo Body (1.10s .. 2.40s)
+            // PHASE 2: Tracing the Logo Body (1.15s .. 2.45s)
             // -------------------------------------------------------------
-            else if anim_t < 2.40 {
-                let u = ((anim_t - 1.10) / 1.30).clamp(0.0, 1.0);
+            else if anim_t < 2.45 {
+                let u = ((anim_t - 1.15) / 1.30).clamp(0.0, 1.0);
                 dot_scale = 1.0;
                 glow_strength = 1.0;
 
-                // Step 1: Stem downwards (u in 0.0 .. 0.34)
-                if u < 0.34 {
-                    let sub = ease_in_out_cubic(u / 0.34);
+                // Step 1: Stem straight downwards (u in 0.0 .. 0.32)
+                if u < 0.32 {
+                    let sub = ease_in_out_cubic(u / 0.32);
                     p_stem = sub;
                     let norm_y = stem_top.1 + (stem_bot.1 - stem_top.1) * sub;
                     let c = to_canvas(stem_top.0, norm_y);
                     dot_x = c.0;
                     dot_y = c.1;
-                    dot_stretch_y = 1.15;
-                    dot_stretch_x = 0.90;
+                    dot_stretch_y = 1.18;
+                    dot_stretch_x = 0.88;
                 }
-                // Step 2: Upper Arm up-right (u in 0.34 .. 0.68)
+                // Step 2: Upper Arm up-right (u in 0.32 .. 0.68)
                 else if u < 0.68 {
                     p_stem = 1.0;
-                    let sub = ease_in_out_cubic((u - 0.34) / 0.34);
+                    let sub = ease_in_out_cubic((u - 0.32) / 0.36);
                     p_arm1 = sub;
 
                     let start_pt = (0.1460, 0.62);
@@ -208,8 +212,8 @@ pub fn Logo() -> impl IntoView {
                     let c = to_canvas(norm_x, norm_y);
                     dot_x = c.0;
                     dot_y = c.1;
-                    dot_stretch_x = 1.12;
-                    dot_stretch_y = 0.92;
+                    dot_stretch_x = 1.15;
+                    dot_stretch_y = 0.90;
                 }
                 // Step 3: Lower Arm down-right (u in 0.68 .. 1.0)
                 else {
@@ -229,64 +233,66 @@ pub fn Logo() -> impl IntoView {
                     let c = to_canvas(norm_pt.0, norm_pt.1);
                     dot_x = c.0;
                     dot_y = c.1;
-                    dot_stretch_y = 1.10;
-                    dot_stretch_x = 0.92;
+                    dot_stretch_y = 1.12;
+                    dot_stretch_x = 0.90;
                 }
             }
             // -------------------------------------------------------------
-            // PHASE 3: Left Loop Swoop & Impact Bounce (2.40s .. 3.60s+)
+            // PHASE 3: Left Loop Swoop & Impact Bounce (2.45s .. 3.60s+)
+            // Mirrors user video: sweeps wide to the LEFT, soars up,
+            // dives straight down, and bounces elastically into position.
             // -------------------------------------------------------------
             else {
                 p_stem = 1.0;
                 p_arm1 = 1.0;
                 p_arm2 = 1.0;
 
-                let t_rel = anim_t - 2.40;
+                let t_rel = anim_t - 2.45;
 
-                // Sub-phase 3A: Swoop out to the LEFT (2.40s .. 2.95s, dur 0.55s)
-                if t_rel < 0.55 {
-                    let sub = ease_in_out_cubic(t_rel / 0.55);
-                    // Dramatic wide sweeping arc to the left:
+                // Sub-phase 3A: Giant Swoop out to the LEFT (2.45s .. 2.95s, dur 0.50s)
+                if t_rel < 0.50 {
+                    let sub = ease_in_out_cubic(t_rel / 0.50);
+                    // Dramatic sweeping arc to the left side and up over the top:
                     let p = cubic_bezier(
                         arm2_tip,
-                        (-0.40, 0.85),
-                        (-0.35, -0.15),
-                        (0.1460, -0.12),
+                        (-0.50, 0.95),
+                        (-0.45, -0.20),
+                        (0.1460, -0.15),
                         sub,
                     );
                     let c = to_canvas(p.0, p.1);
                     dot_x = c.0;
                     dot_y = c.1;
-                    dot_scale = 1.0 + 0.15 * (sub * (1.0 - sub) * 4.0);
-                    glow_strength = 1.15;
+                    dot_scale = 1.0 + 0.18 * (sub * (1.0 - sub) * 4.0);
+                    glow_strength = 1.25;
                 }
                 // Sub-phase 3B: Vertical Dive (2.95s .. 3.12s, dur 0.17s)
-                else if t_rel < 0.72 {
-                    let sub = ease_in_quad((t_rel - 0.55) / 0.17);
-                    let norm_y = -0.12 + (dot_home.1 - (-0.12)) * sub;
+                else if t_rel < 0.67 {
+                    let sub = ease_in_quad((t_rel - 0.50) / 0.17);
+                    let norm_y = -0.15 + (dot_home.1 - (-0.15)) * sub;
                     let c = to_canvas(dot_home.0, norm_y);
                     dot_x = c.0;
                     dot_y = c.1;
-                    dot_stretch_y = 1.0 + 0.28 * sub;
-                    dot_stretch_x = 1.0 - 0.20 * sub;
-                    glow_strength = 1.25;
+                    dot_stretch_y = 1.0 + 0.32 * sub;
+                    dot_stretch_x = 1.0 - 0.22 * sub;
+                    glow_strength = 1.35;
                 }
                 // Sub-phase 3C: Impact & Damped Spring Bounce (3.12s+)
                 else {
-                    let dt = t_rel - 0.72; // time since impact
+                    let dt = t_rel - 0.67; // time since impact
                     let target_c = to_canvas(dot_home.0, dot_home.1);
                     dot_x = target_c.0;
 
-                    if dt < 0.38 {
-                        // Spring bounce oscillation
-                        let decay = (-15.0 * dt).exp();
-                        let osc = (28.0 * dt).cos();
-                        let y_offset = -0.055 * decay * osc * logo_size;
+                    if dt < 0.42 {
+                        // High-fidelity spring bounce oscillation
+                        let decay = (-14.0 * dt).exp();
+                        let osc = (26.0 * dt).cos();
+                        let y_offset = -0.065 * decay * osc * logo_size;
                         dot_y = target_c.1 + y_offset;
 
-                        dot_stretch_y = 1.0 - 0.38 * decay * osc;
-                        dot_stretch_x = 1.0 + 0.38 * decay * osc;
-                        glow_strength = 1.0 + 1.2 * decay;
+                        dot_stretch_y = 1.0 - 0.45 * decay * osc;
+                        dot_stretch_x = 1.0 + 0.45 * decay * osc;
+                        glow_strength = 1.0 + 1.4 * decay;
                     } else {
                         dot_y = target_c.1;
                         dot_stretch_x = 1.0;
@@ -294,10 +300,10 @@ pub fn Logo() -> impl IntoView {
                         glow_strength = 1.0;
                     }
 
-                    // Shockwave ring
-                    if dt < 0.60 {
-                        shockwave_r = dt * logo_size * 0.45;
-                        shockwave_alpha = (1.0 - dt / 0.60).powi(2) * 0.75;
+                    // Expanding Shockwave ring
+                    if dt < 0.55 {
+                        shockwave_r = dt * logo_size * 0.55;
+                        shockwave_alpha = (1.0 - dt / 0.55).powi(2) * 0.85;
                     }
                 }
             }
@@ -385,9 +391,9 @@ pub fn Logo() -> impl IntoView {
             }
             ctx.restore();
 
-            // When logo body is fully drawn (anim_t >= 2.4), render the official Kkitut_NL vector path
+            // When logo body is fully drawn (anim_t >= 2.45), render the official Kkitut_NL vector path
             // for pixel-perfect matching of official corners and negative spaces:
-            if anim_t >= 2.40 {
+            if anim_t >= 2.45 {
                 if let Some(body_path) = &body_path2d {
                     ctx.save();
                     ctx.translate(origin_x, origin_y).ok();
@@ -406,7 +412,7 @@ pub fn Logo() -> impl IntoView {
                 ctx.save();
                 ctx.begin_path();
                 let _ = ctx.arc(home_c.0, home_c.1, shockwave_r, 0.0, std::f64::consts::TAU);
-                ctx.set_line_width(2.5 * (1.0 - shockwave_alpha));
+                ctx.set_line_width(3.0 * (1.0 - shockwave_alpha));
                 ctx.set_stroke_style_str(&format!("rgba(255, 255, 255, {shockwave_alpha:.3})"));
                 ctx.stroke();
                 ctx.restore();
@@ -419,7 +425,7 @@ pub fn Logo() -> impl IntoView {
                 ctx.translate(dot_x, dot_y).ok();
                 ctx.scale(dot_stretch_x, dot_stretch_y).ok();
 
-                // Outer soft luminous glow
+                // Multi-layered soft luminous bloom
                 let g_mult = glow_strength.max(0.5);
                 ctx.begin_path();
                 let _ = ctx.arc(0.0, 0.0, r * 2.8 * g_mult, 0.0, std::f64::consts::TAU);
@@ -445,9 +451,9 @@ pub fn Logo() -> impl IntoView {
                 ctx.restore();
             }
 
-            // Once settled (anim_t >= 3.48), also overlay the official SVG dot path
+            // Once settled (anim_t >= 3.50), also overlay the official SVG dot path
             // to ensure 100% exact alignment with official graphic:
-            if anim_t >= 3.48 {
+            if anim_t >= 3.50 {
                 if let Some(dot_path) = &dot_path2d {
                     ctx.save();
                     ctx.translate(origin_x, origin_y).ok();
@@ -459,9 +465,9 @@ pub fn Logo() -> impl IntoView {
                     ctx.restore();
                 }
 
-                // Subtle light sheen sweep across the finished logo (3.48s .. 4.10s)
+                // Subtle light sheen sweep across the finished logo (3.50s .. 4.15s)
                 if anim_t < 4.20 {
-                    let sheen_progress = ((anim_t - 3.48) / 0.65).clamp(0.0, 1.0);
+                    let sheen_progress = ((anim_t - 3.50) / 0.65).clamp(0.0, 1.0);
                     let sheen_x = origin_x + (sheen_progress * 1.3 - 0.15) * logo_size;
                     let sheen_alpha = (1.0 - (sheen_progress - 0.5).abs() * 2.0).clamp(0.0, 1.0) * 0.25;
 
@@ -474,7 +480,7 @@ pub fn Logo() -> impl IntoView {
 
             ctx.restore();
 
-            // Loop unless animation finished for a while
+            // Request next frame
             if let Some(f) = cb_clone.borrow().as_ref() {
                 if let Ok(id) = window().request_animation_frame(f.as_ref().unchecked_ref()) {
                     raf_id.set_value(Some(id));
