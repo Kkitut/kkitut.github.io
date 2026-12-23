@@ -66,6 +66,8 @@ fn App() -> impl IntoView {
                 <Route path=path!("/blog/:slug") view=page::BlogPost/>
                 <Route path=path!("/bot") view=page::Bot/>
                 <Route path=path!("/bot/rustoki") view=page::Rustoki/>
+                <Route path=path!("/font") view=page::Font/>
+                <Route path=path!("/font/ovelepare") view=page::Ovelepare/>
                 <Route path=path!("/sns") view=page::Sns/>
                 <Route path=path!("/me") view=page::Me/>
                 <Route path=path!("/l") view=page::Logo/>

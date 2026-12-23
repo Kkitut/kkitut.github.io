@@ -1,0 +1,844 @@
+@import url("/res/font/ovelepare/Ovelepare.css");
+@import url("/res/font/overlepare-latin/Overlepare-Latin.css");
+
+.ov-main {
+    display: flex;
+    justify-content: center;
+
+    padding: 64px 24px 120px;
+}
+
+.ov-wrap {
+    width: 100%;
+    max-width: 960px;
+    min-width: 0;
+
+    container-type: inline-size;
+}
+
+.ov-script {
+    font-family: "Ovelepare", "SUITE", sans-serif;
+}
+
+.ov-latin {
+    font-family: "Overlepare-Latin", "SUITE", sans-serif;
+}
+
+.ov-hidden,
+.ov-main input[type="radio"] {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.ov-main fieldset {
+    min-width: 0;
+    border: 0;
+}
+
+.ov-main button {
+    border: 0;
+    background: none;
+
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+
+    cursor: pointer;
+}
+
+.ov-main a:focus-visible,
+.ov-main button:focus-visible,
+.ov-main input:focus-visible + span,
+.ov-main input[type="range"]:focus-visible {
+    outline: 1px solid white;
+    outline-offset: 2px;
+    border-radius: 7px;
+}
+
+/* intro */
+
+.ov-kicker,
+.ov-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+
+    color: rgba(255, 255, 255, 0.3);
+}
+
+.ov-title {
+    margin-top: 8px;
+
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.ov-lead {
+    margin-top: 16px;
+
+    font-size: 15px;
+    line-height: 1.7;
+
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.ov-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-top: 28px;
+}
+
+.ov-links a {
+    padding: 12px 18px;
+
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 7px;
+
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 13px;
+    text-decoration: none;
+
+    transition:
+        background 0.2s cubic-bezier(0.37, 0, 0.63, 1),
+        border-color 0.2s cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+.ov-links a:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.ov-links a:first-child,
+.ov-links a:first-child:hover {
+    border-color: rgba(255, 255, 255, 0.72);
+
+    color: white;
+}
+
+.ov-word {
+    display: flex;
+    justify-content: space-between;
+
+    margin-top: 72px;
+}
+
+.ov-word span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ov-word b {
+    font-size: 15.4cqi;
+    line-height: 1.15;
+}
+
+.ov-word small {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+
+    color: rgba(255, 255, 255, 0.3);
+}
+
+/* sections */
+
+.ov-sec {
+    margin-top: 144px;
+}
+
+.ov-sec-title {
+    margin-top: 8px;
+
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.ov-text {
+    max-width: 560px;
+    margin-top: 12px;
+
+    font-size: 15px;
+    line-height: 1.7;
+
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.ov-note {
+    max-width: 560px;
+    margin-top: 40px;
+}
+
+.ov-note .ov-label {
+    margin-top: 0;
+}
+
+.ov-note p {
+    margin-top: 12px;
+
+    font-size: 15px;
+    line-height: 1.7;
+
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.ov-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    margin-top: 40px;
+
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 7px;
+}
+
+.ov-pair figure {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    min-width: 0;
+}
+
+.ov-pair figure + figure {
+    border-left: 1px solid rgba(255, 255, 255, 0.13);
+}
+
+.ov-pair svg {
+    display: block;
+
+    width: 100%;
+    padding: 24px 0 0;
+
+    fill: white;
+}
+
+.ov-guide {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.28);
+    stroke-width: 1;
+}
+
+.ov-guide > * {
+    vector-effect: non-scaling-stroke;
+}
+
+.ov-pair figcaption {
+    padding: 20px;
+
+    font-size: 13px;
+    line-height: 1.5;
+
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.ov-pair figcaption b {
+    display: block;
+
+    font-weight: 600;
+
+    color: white;
+}
+
+.ov-pair-word {
+    padding: 32px 0 12px;
+
+    font-size: 104px;
+    line-height: 1.15;
+    letter-spacing: 0.06em;
+    text-align: center;
+}
+
+/* tester */
+
+.ov-tester {
+    margin-top: 24px;
+
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 7px;
+
+    transition: border-color 0.2s cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+.ov-tester:focus-within {
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.ov-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px 28px;
+
+    padding: 10px 20px 10px 10px;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.ov-weights,
+.ov-sets {
+    display: flex;
+}
+
+.ov-weights label,
+.ov-sets label,
+.ov-map label {
+    position: relative;
+
+    cursor: pointer;
+}
+
+.ov-weights span,
+.ov-sets span,
+.ov-presets button {
+    display: block;
+
+    padding: 8px 10px;
+
+    border-radius: 7px;
+
+    transition:
+        background 0.2s cubic-bezier(0.37, 0, 0.63, 1),
+        color 0.2s cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+.ov-weights label:hover span,
+.ov-sets label:hover span,
+.ov-main .ov-presets button:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.ov-weights input:checked + span,
+.ov-sets input:checked + span,
+.ov-main .ov-presets button[aria-pressed="true"] {
+    background: rgba(255, 255, 255, 0.08);
+
+    color: white;
+}
+
+.ov-slider {
+    flex: 1;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-width: 0;
+}
+
+.ov-slider output {
+    width: 44px;
+
+    color: white;
+    text-align: right;
+}
+
+.ov-slider input {
+    flex: 1;
+
+    width: 0;
+    min-width: 0;
+    height: 28px;
+
+    appearance: none;
+    background: linear-gradient(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.28)) center / 100% 1px no-repeat;
+
+    cursor: pointer;
+}
+
+.ov-slider input::-webkit-slider-thumb {
+    width: 12px;
+    height: 12px;
+
+    appearance: none;
+    border-radius: 50%;
+    background: white;
+}
+
+.ov-slider input::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+
+    border: 0;
+    border-radius: 50%;
+    background: white;
+}
+
+.ov-type {
+    display: grid;
+
+    padding: 36px 20px;
+
+    font-weight: var(--ov-weight);
+    line-height: 1.25;
+}
+
+.ov-type::after,
+.ov-type textarea {
+    grid-area: 1 / 1;
+
+    width: 100%;
+    min-width: 0;
+
+    font: inherit;
+    letter-spacing: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ov-type::after {
+    content: attr(data-text) " ";
+    visibility: hidden;
+}
+
+.ov-type textarea {
+    display: block;
+
+    border: 0;
+    outline: 0;
+    background: none;
+
+    color: white;
+
+    overflow: hidden;
+    resize: none;
+}
+
+.ov-tester-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+
+    padding: 0 10px 10px 20px;
+}
+
+.ov-reading {
+    min-width: 0;
+    padding-bottom: 8px;
+
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.ov-presets {
+    flex: none;
+
+    display: flex;
+
+    margin-left: auto;
+
+    font-size: 13px;
+
+    color: rgba(255, 255, 255, 0.55);
+}
+
+/* weights */
+
+.ov-label {
+    margin-top: 64px;
+
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.ov-waterfall {
+    margin-top: 12px;
+}
+
+.ov-main .ov-waterfall button {
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    padding: 9px 0;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.13);
+
+    transition: background 0.2s cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+.ov-main .ov-waterfall button:last-child {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+}
+
+.ov-main .ov-waterfall button:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.ov-waterfall-name {
+    flex: none;
+    width: 128px;
+
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.ov-waterfall button[aria-pressed="true"] .ov-waterfall-name {
+    color: white;
+}
+
+.ov-waterfall-line {
+    flex: 1;
+    min-width: 0;
+
+    font-size: 30px;
+    line-height: 1.25;
+    white-space: nowrap;
+
+    overflow: hidden;
+    mask-image: linear-gradient(to right, black calc(100% - 56px), transparent);
+}
+
+/* glyphs */
+
+.ov-glyph-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-top: 56px;
+}
+
+.ov-glyph-head .ov-label {
+    margin-top: 0;
+}
+
+.ov-sets {
+    font-size: 13px;
+
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.ov-sets small {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+}
+
+.ov-glyphs {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    align-items: start;
+    gap: 24px;
+
+    margin-top: 12px;
+}
+
+.ov-inspector {
+    position: sticky;
+    top: 24px;
+    z-index: 1;
+
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 7px;
+    background: #302b2e;
+}
+
+/* one em box: ascent 0.9, descent 0.25 */
+.ov-stage {
+    position: relative;
+
+    height: 1.15em;
+    margin: 24px 0;
+
+    font-size: 168px;
+    line-height: 1.15;
+    text-align: center;
+}
+
+.ov-stage span {
+    display: block;
+    position: relative;
+
+    font-weight: var(--ov-weight);
+}
+
+.ov-stage i {
+    position: absolute;
+    left: 0;
+    right: 0;
+
+    padding: 3px 8px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.13);
+
+    font: 400 9px / 1 "JetBrains Mono", monospace;
+    text-align: left;
+
+    color: rgba(255, 255, 255, 0.3);
+}
+
+/* (0.9 - height) / 1.15 */
+.ov-cap {
+    top: 17.39%;
+}
+
+.ov-x {
+    top: 29.57%;
+}
+
+.ov-base {
+    top: 78.26%;
+}
+
+.ov-readout {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+
+    padding: 12px 16px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.13);
+
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.ov-readout strong {
+    font-size: 15px;
+    font-weight: 600;
+
+    color: white;
+}
+
+.ov-readout span:nth-of-type(1) {
+    margin-right: auto;
+}
+
+.ov-map {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ov-map-group {
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+}
+
+.ov-map span {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    height: 56px;
+
+    border: 1px solid transparent;
+    border-radius: 7px;
+
+    font-size: 26px;
+    font-weight: var(--ov-weight);
+}
+
+.ov-map small {
+    position: absolute;
+    right: 5px;
+    top: 4px;
+
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9px;
+    line-height: 1;
+
+    color: rgba(255, 255, 255, 0.55);
+
+    pointer-events: none;
+}
+
+.ov-map label:hover span {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.ov-map input:checked + span {
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* license */
+
+.ov-terms {
+    margin-top: 32px;
+
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.ov-terms div {
+    display: flex;
+
+    padding: 14px 0;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.13);
+}
+
+.ov-terms div:last-child {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+}
+
+.ov-terms dt {
+    flex: none;
+    width: 160px;
+
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.ov-terms dd {
+    max-width: 600px;
+}
+
+/* same entrance as /name */
+.ov-head,
+.ov-word {
+    animation: ov-fade 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.ov-word {
+    animation-delay: 0.06s;
+}
+
+@keyframes ov-fade {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ov-head,
+    .ov-word {
+        animation: none;
+    }
+}
+
+@media (max-width: 860px) {
+    .ov-controls {
+        flex-wrap: wrap;
+
+        padding: 10px;
+    }
+
+    .ov-weights {
+        width: 100%;
+    }
+
+    .ov-weights label {
+        flex: 1;
+
+        text-align: center;
+    }
+
+    .ov-weights span {
+        padding: 10px 0;
+    }
+
+    .ov-slider {
+        flex: 1 1 240px;
+
+        padding: 0 10px;
+    }
+
+    .ov-slider > span {
+        width: 56px;
+    }
+
+    .ov-glyphs {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .ov-inspector {
+        top: 8px;
+    }
+
+    .ov-stage {
+        margin: 12px 0;
+
+        font-size: 112px;
+    }
+}
+
+@media (max-width: 600px) {
+    .ov-main {
+        padding: 36px 12px 120px;
+    }
+
+    .ov-word {
+        margin-top: 56px;
+    }
+
+    .ov-sec {
+        margin-top: 104px;
+    }
+
+    .ov-pair {
+        grid-template-columns: 1fr;
+    }
+
+    .ov-pair figure + figure {
+        border-top: 1px solid rgba(255, 255, 255, 0.13);
+        border-left: 0;
+    }
+
+    .ov-type {
+        padding: 28px 14px;
+    }
+
+    .ov-tester-foot {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+
+        padding: 0 14px 10px;
+    }
+
+    .ov-presets {
+        margin-left: -10px;
+    }
+
+    .ov-waterfall-name {
+        width: 104px;
+
+        font-size: 10px;
+    }
+
+    .ov-waterfall-line {
+        font-size: 24px;
+    }
+
+    .ov-glyph-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .ov-sets {
+        flex-wrap: wrap;
+    }
+
+    .ov-map-group {
+        grid-template-columns: repeat(7, 1fr);
+    }
+
+    .ov-terms div {
+        flex-direction: column;
+    }
+}

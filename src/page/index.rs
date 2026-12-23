@@ -47,6 +47,18 @@ pub fn Index() -> impl IntoView {
                                 </p>
                                 <svg class="index-ants index-ants-ccw" aria-hidden="true"><rect x="1" y="1" width="100%" height="100%" rx="7"/></svg>
                             </a>
+
+                            <a class="index-block" href="/font">
+                                <div class="index-block-main">
+                                    <span class="index-block-no">"03"</span>
+                                    <span class="index-block-name">"Font"</span>
+                                    <span class="index-block-meta">"/font"</span>
+                                </div>
+                                <p class="index-block-side">
+                                    "특별한 나만의 문자를 쓰기 위해서.."
+                                </p>
+                                <svg class="index-ants index-ants-cw" aria-hidden="true"><rect x="1" y="1" width="100%" height="100%" rx="7"/></svg>
+                            </a>
                         </nav>
 
                         <div class="index-strip">
