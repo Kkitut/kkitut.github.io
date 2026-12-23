@@ -46,6 +46,37 @@ jobs:
       - name: Copy index.html to 404.html
         run: cp dist/index.html dist/404.html
 
+      # Static OG/Twitter meta entrypoint for /font/ovelepare (Discord/social embeds don't execute WASM)
+      - name: Generate route embed HTML
+        run: |
+          mkdir -p dist/font
+          python3 - <<'EOF'
+          from pathlib import Path
+
+          html = Path("dist/index.html").read_text(encoding="utf-8")
+          meta = """
+              <meta name="description" content="A script I made from scratch, plus a Latin companion — nine weights each, SIL OFL 1.1">
+              <meta name="theme-color" content="#302b2e">
+              <meta property="og:type" content="website">
+              <meta property="og:site_name" content="Kkitut">
+              <meta property="og:url" content="https://kkitut.org/font/ovelepare">
+              <meta property="og:title" content="Ovelepare">
+              <meta property="og:description" content="A script I made from scratch, plus a Latin companion — nine weights each, SIL OFL 1.1">
+              <meta property="og:image" content="https://kkitut.org/res/image/ovelepare-og.png">
+              <meta property="og:image:width" content="1200">
+              <meta property="og:image:height" content="630">
+              <meta name="twitter:card" content="summary_large_image">
+              <meta name="twitter:title" content="Ovelepare">
+              <meta name="twitter:description" content="A script I made from scratch, plus a Latin companion — nine weights each, SIL OFL 1.1">
+              <meta name="twitter:image" content="https://kkitut.org/res/image/ovelepare-og.png">"""
+          out = (
+              html.replace('<html lang="ko">', '<html lang="en">', 1)
+                  .replace("<title>Kkitut</title>", "<title>Ovelepare — Kkitut</title>" + meta, 1)
+          )
+          assert "og:image" in out and "<title>Ovelepare" in out
+          Path("dist/font/ovelepare.html").write_text(out, encoding="utf-8")
+          EOF
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
