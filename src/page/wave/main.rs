@@ -883,7 +883,7 @@ pub fn Wave() -> impl IntoView {
 
     view! {
         <>
-            <link rel="stylesheet" href="/style/page/wave/main.css"/>
+            <style>{include_str!("../../../style/page/wave/main.css")}</style>
 
             <main class="wave-main">
                 <canvas

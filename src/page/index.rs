@@ -6,10 +6,7 @@ use crate::component::{Footer, Header};
 pub fn Index() -> impl IntoView {
     view! {
         <>
-            <link rel="stylesheet" href="/style/common.css"/>
-            <link rel="stylesheet" href="/style/header.css"/>
-            <link rel="stylesheet" href="/style/footer.css"/>
-            <link rel="stylesheet" href="/style/page/index.css"/>
+            <style>{include_str!("../../style/page/index.css")}</style>
 
             <div id="app">
                 <Header/>

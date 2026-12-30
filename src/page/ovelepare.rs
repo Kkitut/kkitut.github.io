@@ -383,10 +383,7 @@ fn Out(href: &'static str, label: &'static str) -> impl IntoView {
 pub fn Ovelepare() -> impl IntoView {
     view! {
         <>
-            <link rel="stylesheet" href="/style/common.css"/>
-            <link rel="stylesheet" href="/style/header.css"/>
-            <link rel="stylesheet" href="/style/footer.css"/>
-            <link rel="stylesheet" href="/style/page/ovelepare.css"/>
+            <style>{include_str!("../../style/page/ovelepare.css")}</style>
             <link
                 rel="stylesheet"
                 href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"

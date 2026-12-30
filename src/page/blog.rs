@@ -62,10 +62,7 @@ pub fn Blog() -> impl IntoView {
 
     view! {
         <>
-            <link rel="stylesheet" href="/style/common.css"/>
-            <link rel="stylesheet" href="/style/header.css"/>
-            <link rel="stylesheet" href="/style/footer.css"/>
-            <link rel="stylesheet" href="/style/page/blog.css"/>
+            <style>{include_str!("../../style/page/blog.css")}</style>
 
             <div id="app">
                 <Header/>
@@ -252,11 +249,8 @@ pub fn BlogPost() -> impl IntoView {
                 let sections = post.sections;
                 view! {
                     <>
-                        <link rel="stylesheet" href="/style/common.css"/>
-                        <link rel="stylesheet" href="/style/header.css"/>
-                        <link rel="stylesheet" href="/style/footer.css"/>
-                        <link rel="stylesheet" href="/style/page/blog.css"/>
-                        <link rel="stylesheet" href="/style/markdown.css"/>
+                        <style>{include_str!("../../style/page/blog.css")}</style>
+                        <style>{include_str!("../../style/markdown.css")}</style>
 
                         <div id="app">
                             <Header/>

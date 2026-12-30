@@ -1074,10 +1074,7 @@ pub fn Home() -> impl IntoView {
 
     view! {
         <>
-            <link rel="stylesheet" href="/style/common.css"/>
-            <link rel="stylesheet" href="/style/header.css"/>
-            <link rel="stylesheet" href="/style/footer.css"/>
-            <link rel="stylesheet" href="/style/page/home.css"/>
+            <style>{include_str!("../../style/page/home.css")}</style>
 
             <div
                 id="app"

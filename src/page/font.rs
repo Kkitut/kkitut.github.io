@@ -6,12 +6,7 @@ use crate::component::{Footer, Header};
 pub fn Font() -> impl IntoView {
     view! {
         <>
-            <link rel="stylesheet" href="/style/common.css"/>
-            <link rel="stylesheet" href="/style/header.css"/>
-            <link rel="stylesheet" href="/style/footer.css"/>
-            <link rel="stylesheet" href="/res/font/ovelepare/Ovelepare.css"/>
-            <link rel="stylesheet" href="/res/font/overlepare-latin/Overlepare-Latin.css"/>
-            <link rel="stylesheet" href="/style/page/font.css"/>
+            <style>{include_str!("../../style/page/font.css")}</style>
             <link
                 rel="stylesheet"
                 href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"

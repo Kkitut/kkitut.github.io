@@ -44,6 +44,14 @@ main {
     margin: 0 auto;
 
     padding: 56px clamp(12px, 5vw, 216px) 320px;
+
+    animation: main-in 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes main-in {
+    from {
+        opacity: 0;
+    }
 }
 
 @media (max-width: 820px) {
