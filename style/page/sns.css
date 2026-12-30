@@ -1,19 +1,30 @@
 .sns-main {
     display: flex;
     justify-content: center;
-    align-items: center;
 
     padding: 56px 24px 320px;
 }
 
-.sns-grid {
+.sns-wrap {
     width: 100%;
     max-width: 960px;
+}
 
+.sns-title {
+    margin-top: 12px;
+
+    font-size: clamp(56px, 10vw, 112px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+}
+
+.sns-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-
     gap: 16px;
+
+    margin-top: 40px;
 }
 
 .sns-tile {
